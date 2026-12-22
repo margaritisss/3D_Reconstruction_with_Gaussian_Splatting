@@ -24,7 +24,7 @@ def load_images_from_folder(data_folder):
     """ scan folder and load all images """
     
     images = [] # list of images
-    extensions = ["*.png", "*.jpg", "*.jpeg", "*.bmp", "*.tiff"]
+    extensions = ["*.png", "*.jpg", "*JPG" ,"*.jpeg", "*.bmp", "*.tiff"]
     for ext in extensions:
         images.extend(sorted(glob.glob(os.path.join(data_folder, ext))))
     print(f"Found {len(images)} images in {data_folder}")
@@ -32,7 +32,6 @@ def load_images_from_folder(data_folder):
 
 
 def extract_frames_from_video(video_path, output_folder, frame_rate = 1):
-    
     """ extract frames from video at specified frame rate """
     
     os.makedirs(output_folder, exist_ok=True)
@@ -41,7 +40,7 @@ def extract_frames_from_video(video_path, output_folder, frame_rate = 1):
     saved_count = 0
     
     while cap.isOpened():
-        ret, frame = cap.read()
+        ret, frame = cap.read() # ret is a boolean indicating if the frame was read successfully 
         if not ret:
             break
         
@@ -58,7 +57,6 @@ def extract_frames_from_video(video_path, output_folder, frame_rate = 1):
  
 
 def run_da3_model(model, images, process_res_method = "upper_bound_resize"):
-    
     """ Run Depth Anything 3 model to get depth maps, camera intrinsics and poses """
     
     predict = model.inference(
@@ -75,13 +73,14 @@ def run_da3_model(model, images, process_res_method = "upper_bound_resize"):
     return predict
 
 
-def depth_2_pointcloud(depth_map, rgb_image, intrinsics, extrinsics, conf_map = None, conf_threshold = 0.8):
+def depth_2_pointcloud(depth_map, rgb_image, intrinsics, 
+                       extrinsics, conf_map = None, conf_threshold = 0.8):
     
     """ Projecting depth map to 3d points using camera intrinsics and extrinsics """
     
-    h, w = depth_map.shape
-    fx, fy = intrinsics[0,0], intrinsics[1,1]
-    cx, cy = intrinsics[0,2], intrinsics[1,2]
+    h, w   = depth_map.shape                    # height and width of the depth map
+    fx, fy = intrinsics[0,0], intrinsics[1,1]   # focal lengths in pixels
+    cx, cy = intrinsics[0,2], intrinsics[1,2]   # principal point coordinates in pixels
     
     # create meshgrid of pixel coordinates
     x, y = np.meshgrid(np.arange(w), np.arange(h))
@@ -152,12 +151,10 @@ def clean_point_cloud(points_3d, colours_3d, nb_neighbors=20, std_ratio=2.0):
     
     """ Clean point cloud using statistical outlier removal """
     
-    # 1. Converting numpy arrays to Open3D point cloud
-    pcd = o3d.geometry.PointCloud()
-    pcd.points = o3d.utility.Vector3dVector(points_3d)
+    pcd        = o3d.geometry.PointCloud()                  # create an empty point cloud object
+    pcd.points = o3d.utility.Vector3dVector(points_3d)      # convert numpy array to Open3D format, we do this for points and colors separately
     
-    # open3d expects colors in range [0,1]. If colours_3d are in [0,255], we need to normalize them.
-    if colours_3d.max() > 1.0:
+    if colours_3d.max() > 1.0:      # open3d expects colors in range [0,1]. If colours_3d are in [0,255], we need to normalize them.
         pcd.colors = o3d.utility.Vector3dVector(colours_3d / 255.0)
     else:
         pcd.colors = o3d.utility.Vector3dVector(colours_3d)
@@ -165,9 +162,7 @@ def clean_point_cloud(points_3d, colours_3d, nb_neighbors=20, std_ratio=2.0):
     # 2. Statistical outlier removal
     # cl  = the cleaned point cloud
     # ind = the indices of the points that are kept
-    
-    cl , ind = pcd.remove_statistical_outlier(nb_neighbors = nb_neighbors,
-                                              std_ratio    = std_ratio)
+    cl , ind = pcd.remove_statistical_outlier(nb_neighbors = nb_neighbors, std_ratio = std_ratio)
     
     # 3. we use the indices to filter the original colours_3d array
     # this ensures that the colors correspond to the cleaned points
@@ -181,8 +176,7 @@ def clean_point_cloud(points_3d, colours_3d, nb_neighbors=20, std_ratio=2.0):
 
 def clean_point_cloud_scipy(points_3d, colours_3d, nb_neighbors=20, std_ratio=2.0):
     
-    # 1. build a KDTree for fast neighbor search
-    tree = cKDTree(points_3d)
+    tree = cKDTree(points_3d) # 1. build a KDTree for fast neighbor search
     
     # 2. query neighbors
     # k needs to be nb_neighbors + 1 because the point itself is included in results

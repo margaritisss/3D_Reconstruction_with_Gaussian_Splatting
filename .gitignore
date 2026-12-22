@@ -1,0 +1,45 @@
+# Local Python and notebook environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# Machine-specific settings
+.vscode/
+.idea/
+.DS_Store
+.env
+.env.local
+
+# Input scenes, training runs and local model weights
+/data/
+/results/
+/output/
+/checkpoints/
+/weights/
+/runs/
+/wandb/
+*.ckpt
+*.pth
+*.pt
+*.safetensors
+*.log
+
+# Notebook exports in the project root
+/*.ply
+/*.glb
+/*.splat
+/*.npz
+
+# Upstream code is installed separately
+/third_party/gaussian-splatting/
+
+# Empty local placeholder (the README uses mouse_gs.png)
+/assets/mouse.png
